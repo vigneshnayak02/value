@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel</title>
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="stylesheet" href="css/panel.css">
+    <style>
+        .admin-container {
+            max-width: 1200px;
+            margin: 3rem auto;
+            padding: 0 1.5rem;
+        }
+
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 3rem;
+            background-color: var(--background-light);
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--card-shadow);
+        }
+
+        .dark-mode .admin-header {
+            background-color: var(--background-dark);
+        }
+
+        .admin-header h1 {
+            font-size: 2rem;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        .admin-controls {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all var(--transition-speed);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--hover-shadow);
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--secondary-color);
+        }
+
+        .btn-danger {
+            background-color: #ef476f;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: #d64161;
+        }
+
+        .btn-secondary {
+            background-color: #4b5563;
+            color: white;
+            padding: 0.8rem;
+            width: 40px;
+            height: 40px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-secondary:hover {
+            background-color: #374151;
+        }
+
+        .products-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin-top: 2rem;
+            background-color: var(--background-light);
+            border-radius: var(--border-radius);
+            box-shadow: var(--card-shadow);
+            overflow: hidden;
+            table-layout: fixed;
+        }
+
+        .dark-mode .products-table {
+            background-color: var(--background-dark);
+        }
+
+        .products-table th,
+        .products-table td {
+            padding: 1.2rem;
+            text-align: left;
+            vertical-align: middle;
+            position: relative;
+            overflow: visible;
+        }
+
+        .products-table th:first-child,
+        .products-table td:first-child {
+            width: 40px;
+            padding: 0.8rem;
+            text-align: center;
+        }
+
+        .products-table th:nth-child(2),
+        .products-table td:nth-child(2) {
+            width: 60px;
+            padding: 0.8rem;
+        }
+
+        .products-table th:last-child,
+        .products-table td:last-child {
+            width: 180px;
+        }
+
+        .products-table td:nth-child(3) {
+            width: 25%;
+        }
+
+        .products-table td:nth-child(4),
+        .products-table td:nth-child(5) {
+            width: 15%;
+        }
+
+        .products-table td:nth-child(6) {
+            width: 100px;
+        }
+
+        .products-table td:nth-child(7) {
+            width: 80px;
+        }
+
+        .products-table th {
+            background-color: var(--primary-color);
+            color: white;
+            font-weight: 500;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            letter-spacing: 0.5px;
+        }
+
+        .products-table tr:not(:last-child) td {
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .dark-mode .products-table tr:not(:last-child) td {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .products-table tr:hover td {
+            background-color: rgba(0, 0, 0, 0.02);
+        }
+
+        .dark-mode .products-table tr:hover td {
+            background-color: rgba(255, 255, 255, 0.02);
+        }
+
+        .products-table td .btn {
+            margin-right: 0.5rem;
+        }
+
+        .products-table td .btn:last-child {
+            margin-right: 0;
+        }
+
+        .product-form {
+            display: none;
+            margin-top: 2rem;
+            padding: 2rem;
+            background-color: var(--background-light);
+            border-radius: var(--border-radius);
+            box-shadow: var(--card-shadow);
+            animation: slideDown 0.3s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .dark-mode .product-form {
+            background-color: var(--background-dark);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.8rem;
+            font-weight: 500;
+            color: var(--text-light);
+        }
+
+        .dark-mode .form-group label {
+            color: var(--text-dark);
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.8rem 1.2rem;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            transition: all var(--transition-speed);
+            background-color: var(--background-light);
+            color: var(--text-light);
+        }
+
+        .dark-mode .form-group input,
+        .dark-mode .form-group textarea {
+            background-color: var(--background-dark);
+            border-color: rgba(255, 255, 255, 0.1);
+            color: var(--text-dark);
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+        }
+
+        .form-group textarea {
+            height: 120px;
+            resize: vertical;
+        }
+
+        .form-group .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            cursor: pointer;
+        }
+
+        .form-group input[type="checkbox"] {
+            width: 1.2rem;
+            height: 1.2rem;
+            cursor: pointer;
+        }
+
+        @media (max-width: 768px) {
+            .admin-header {
+                flex-direction: column;
+                gap: 1.5rem;
+                text-align: center;
+            }
+
+            .admin-controls {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .products-table {
+                display: block;
+                overflow-x: auto;
+                white-space: nowrap;
+            }
+        }
+
+        /* Visibility Controls Styles */
+        .visibility-controls {
+            background-color: var(--background-light);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--card-shadow);
+        }
+
+        .dark-mode .visibility-controls {
+            background-color: var(--background-dark);
+        }
+
+        .visibility-controls h2 {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            color: var(--primary-color);
+        }
+
+        .visibility-toggles {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .toggle-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .toggle-label {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: var(--text-light);
+            cursor: pointer;
+        }
+
+        .dark-mode .toggle-label {
+            color: var(--text-dark);
+        }
+
+        .toggle-description {
+            font-size: 0.9rem;
+            color: #64748b;
+            margin-left: 2.2rem;
+        }
+
+        .dark-mode .toggle-description {
+            color: #94a3b8;
+        }
+
+        .toggle-label input[type="checkbox"] {
+            width: 1.2rem;
+            height: 1.2rem;
+            cursor: pointer;
+            accent-color: var(--primary-color);
+        }
+
+        @media (max-width: 768px) {
+            .visibility-controls {
+                padding: 1.5rem;
+            }
+
+            .toggle-label {
+                font-size: 1rem;
+            }
+
+            .toggle-description {
+                font-size: 0.85rem;
+            }
+        }
+
+        /* Filtering Controls Styles */
+        .filtering-controls {
+            background-color: var(--background-light);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--card-shadow);
+        }
+
+        .dark-mode .filtering-controls {
+            background-color: var(--background-dark);
+        }
+
+        .filtering-controls h2 {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            color: var(--primary-color);
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .search-filter {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .search-filter input,
+        .search-filter select {
+            padding: 0.8rem 1.2rem;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            background-color: white;
+            color: var(--text-light);
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .dark-mode .search-filter input,
+        .dark-mode .search-filter select {
+            background-color: var(--background-dark);
+            border-color: rgba(255, 255, 255, 0.1);
+            color: var(--text-dark);
+        }
+
+        .search-filter input:focus,
+        .search-filter select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-filter {
+            background-color: var(--background-light);
+            color: var(--text-light);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .dark-mode .btn-filter {
+            background-color: var(--background-dark);
+            color: var(--text-dark);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-filter.active {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .btn-filter i {
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .filtering-controls {
+                padding: 1.5rem;
+            }
+
+            .search-filter {
+                flex-direction: column;
+            }
+
+            .search-filter input,
+            .search-filter select {
+                width: 100%;
+            }
+
+            .filter-buttons {
+                justify-content: stretch;
+            }
+
+            .btn-filter {
+                flex: 1;
+                justify-content: center;
+            }
+        }
+
+        .images-container {
+            border: 2px dashed #ccc;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            background-color: #f8f9fa;
+        }
+
+        .dark-mode .images-container {
+            background-color: #2d3748;
+            border-color: #4a5568;
+        }
+
+        .image-preview-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .image-preview-item {
+            position: relative;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 5px;
+            background: white;
+        }
+
+        .dark-mode .image-preview-item {
+            background: #2d3748;
+            border-color: #4a5568;
+        }
+
+        .image-preview-item img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 4px;
+        }
+
+        .image-preview-item .remove-image {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            background: #ef4444;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .image-url-list {
+            margin-bottom: 1rem;
+        }
+
+        .image-url-input-group {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+            align-items: center;
+        }
+
+        .image-url-input-group input {
+            flex: 1;
+        }
+
+        .image-url-input-group button {
+            padding: 0.5rem;
+            border-radius: 4px;
+            border: none;
+            background: #ef4444;
+            color: white;
+            cursor: pointer;
+        }
+
+        .add-image-url {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-bottom: 1rem;
+        }
+
+        .add-image-url:hover {
+            background: var(--secondary-color);
+        }
+
+        .upload-instructions {
+            margin-bottom: 1rem;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .dark-mode .upload-instructions {
+            color: #a0aec0;
+        }
+
+        .image-preview {
+            margin-top: 1rem;
+            text-align: center;
+            display: none;
+        }
+
+        .image-preview.active {
+            display: block;
+            padding: 1rem;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .dark-mode .image-preview.active {
+            background-color: #2d3748;
+            box-shadow: 0 2px 4px rgba(255,255,255,0.1);
+        }
+
+        .image-preview img {
+            max-width: 100%;
+            max-height: 300px;
+            object-fit: contain;
+            border-radius: 4px;
+        }
+
+        .form-group input[type="file"] {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background-color: white;
+            cursor: pointer;
+        }
+
+        .dark-mode .form-group input[type="file"] {
+            background-color: #2d3748;
+            border-color: #4a5568;
+            color: white;
+        }
+
+        .upload-size-limit {
+            font-size: 0.8rem;
+            color: #666;
+            margin-top: 0.5rem;
+        }
+
+        .dark-mode .upload-size-limit {
+            color: #a0aec0;
+        }
+
+        .floating-buttons {
+            position: fixed;
+            right: 20px;
+            bottom: 20px;
+            display: flex;
+            gap: 10px;
+            z-index: 1000;
+        }
+
+        .floating-btn {
+            background-color: var(--primary-color);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .floating-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            color: white;
+        }
+
+        .dark-mode .floating-btn {
+            background-color: var(--primary-color-dark);
+        }
+
+        .floating-btn i {
+            font-size: 24px;
+        }
+
+        .floating-btn.my-shop {
+            background-color: var(--secondary-color);
+        }
+
+        .floating-btn.my-shop:hover {
+            background-color: var(--primary-color);
+        }
+
+        .floating-btn.all-products {
+            background-color: #4CAF50;
+        }
+
+        .floating-btn.all-products:hover {
+            background-color: #45a049;
+        }
+
+        .tooltip {
+            position: absolute;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            margin-bottom: 5px;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .floating-btn:hover .tooltip {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .excel-import-container {
+            display: inline-block;
+            margin: 0 10px;
+        }
+        
+        #importExcelBtn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        #importExcelBtn i {
+            font-size: 1.1em;
+        }
+
+        .product-image-container {
+            position: relative;
+            width: 50px;
+            height: 50px;
+            margin: 0 auto;
+        }
+
+        .product-image {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 4px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: all 0.2s ease;
+        }
+
+        .product-image:hover {
+            position: absolute;
+            width: 150px;
+            height: 150px;
+            transform: translate(-50%, -50%);
+            top: 50%;
+            left: 50%;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .image-cell {
+            position: relative;
+            width: 60px;
+            padding: 8px;
+            vertical-align: middle;
+        }
+
+        .dark-mode .product-image {
+            box-shadow: 0 2px 4px rgba(255,255,255,0.1);
+        }
+
+        .dark-mode .product-image:hover {
+            box-shadow: 0 4px 12px rgba(255,255,255,0.2);
+        }
+
+        .image-count {
+            position: absolute;
+            bottom: -5px;
+            right: -5px;
+            background: var(--primary-color);
+            color: white;
+            border-radius: 10px;
+            padding: 2px 6px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .section-divider {
+            height: 40px;
+            margin: 20px 0;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .dark-mode .section-divider {
+            border-bottom-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .filtering-controls {
+            margin-bottom: 20px;
+        }
+
+        .products-table {
+            margin-bottom: 40px;
+        }
+    </style>
+</head>
+<body class="light-mode">
+    <div class="admin-container">
+        <div class="admin-header">
+            <h1>Admin Panel</h1>
+            <div class="admin-controls">
+                <button id="addProductBtn" class="btn btn-primary">Add New Product</button>
+                <div class="excel-import-container">
+                    <input type="file" id="excelFileInput" accept=".xlsx, .xls" style="display: none;">
+                    <button id="importExcelBtn" class="btn btn-success">
+                        <i class="fas fa-file-excel"></i> Import Products from Excel
+                    </button>
+                </div>
+                <button id="deleteSelectedBtn" class="btn btn-danger" style="display: none;">Delete Selected</button>
+                <button id="logoutBtn" class="btn btn-danger">Logout</button>
+                <button id="themeToggle" class="btn btn-secondary">
+                    <i class="fas fa-moon"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="visibility-controls">
+            <h2>Section Visibility</h2>
+            <div class="visibility-toggles">
+                <div class="toggle-group">
+                    <label class="toggle-label">
+                        <input type="checkbox" id="featuredVisible" checked>
+                        Featured Products Section
+                    </label>
+                    <span class="toggle-description">Show/hide the Featured Products section on the main page</span>
+                </div>
+                <div class="toggle-group">
+                    <label class="toggle-label">
+                        <input type="checkbox" id="allProductsVisible" checked>
+                        All Products Section
+                    </label>
+                    <span class="toggle-description">Show/hide the All Products section on the main page</span>
+                </div>
+                <div class="toggle-group">
+                    <label class="toggle-label">
+                        <input type="checkbox" id="myShopVisible" checked>
+                        My Shop Section
+                    </label>
+                    <span class="toggle-description">Show/hide the My Shop section on the main page</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="filtering-controls">
+            <h2>Filter Products</h2>
+            <div class="filter-group">
+                <div class="search-filter">
+                    <input type="text" id="adminSearchInput" placeholder="Search products...">
+                    <select id="adminCategoryFilter">
+                        <option value="">All Categories</option>
+                    </select>
+                </div>
+                <div class="filter-buttons">
+                    <button id="showFeaturedOnly" class="btn btn-filter">
+                        <i class="fas fa-star"></i> Featured Only
+                    </button>
+                    <button id="clearFilters" class="btn btn-filter">
+                        <i class="fas fa-times"></i> Clear Filters
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <table class="products-table">
+            <thead>
+                <tr>
+                    <th style="width: 40px;">
+                        <input type="checkbox" id="selectAllCheckbox" onchange="toggleSelectAll(this)">
+                    </th>
+                    <th style="width: 60px;">Image</th>
+                    <th>Title</th>
+                    <th>Brand</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Featured</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="productsTableBody"></tbody>
+        </table>
+
+        <div class="section-divider"></div>
+
+        <div class="filtering-controls">
+            <h2>My Shop Products</h2>
+            <div class="filter-group">
+                <div class="search-filter">
+                    <input type="text" id="myShopSearchInput" placeholder="Search my shop products...">
+                    <select id="myShopCategoryFilter">
+                        <option value="">All Categories</option>
+                    </select>
+                </div>
+                <div class="filter-buttons">
+                    <button id="myShopFeaturedOnly" class="btn btn-filter">
+                        <i class="fas fa-star"></i> Featured Only
+                    </button>
+                    <button id="myShopClearFilters" class="btn btn-filter">
+                        <i class="fas fa-times"></i> Clear Filters
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <table class="products-table">
+            <thead>
+                <tr>
+                    <th style="width: 40px;">
+                        <input type="checkbox" id="selectAllMyShopCheckbox" onchange="toggleSelectAllMyShop(this)">
+                    </th>
+                    <th style="width: 60px;">Image</th>
+                    <th>Title</th>
+                    <th>Brand</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Featured</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="myShopProductsTableBody"></tbody>
+        </table>
+
+        <div id="productForm" class="product-form" style="display: none;">
+            <h2 id="formTitle">Add New Product</h2>
+            <form id="productFormElement">
+                <input type="hidden" id="productId" name="productId">
+                <div class="form-group">
+                    <label for="title">Product Title</label>
+                    <input type="text" id="title" name="title" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="brand">Brand</label>
+                    <input type="text" id="brand" name="brand">
+                </div>
+
+                <div class="form-group">
+                    <label for="category">Category</label>
+                    <input type="text" id="category" name="category" required>
+                </div>
+
+                <div class="form-row" style="display: flex; gap: 1rem;">
+                    <div class="form-group" style="flex: 1;">
+                        <label for="originalPrice">Original Price (₹)</label>
+                        <input type="number" id="originalPrice" name="originalPrice" step="0.01" min="0">
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label for="discountedPrice">Discounted Price (₹)</label>
+                        <input type="number" id="discountedPrice" name="discountedPrice" step="0.01" min="0" required>
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label for="discountPercentage">Discount (%)</label>
+                        <input type="number" id="discountPercentage" name="discountPercentage" min="0" max="100">
+                        <small>Leave blank to auto-calculate</small>
+                    </div>
+                </div>
+
+                 <div class="form-row" style="display: flex; gap: 1rem;">
+                     <div class="form-group" style="flex: 1;">
+                         <label for="rating">Rating (0-5)</label>
+                         <input type="number" id="rating" name="rating" step="0.1" min="0" max="5">
+                     </div>
+                     <div class="form-group" style="flex: 1;">
+                         <label for="ratingCount">Rating Count</label>
+                         <input type="number" id="ratingCount" name="ratingCount" min="0">
+                     </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="offerTag">Offer Tag (e.g., Mega Price Drop)</label>
+                    <input type="text" id="offerTag" name="offerTag">
+                </div>
+
+                <div class="form-group">
+                    <label for="deliveryInfo">Delivery Info (e.g., Delivery by Apr 21)</label>
+                    <input type="text" id="deliveryInfo" name="deliveryInfo">
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Description</label>
+                    <textarea id="description" name="description" required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="imageUrl">Image URL</label>
+                    <input type="url" id="imageUrl" name="imageUrl" placeholder="Enter image URL or upload below">
+                </div>
+
+                <div class="form-group">
+                    <label>Product Images</label>
+                    <div class="image-url-list">
+                        <div class="image-url-input-group">
+                            <input type="url" class="image-url-input" placeholder="Enter image URL">
+                            <button type="button" class="remove-url" onclick="removeImageUrl(this)">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <button type="button" class="add-image-url" onclick="addImageUrlInput()">
+                        <i class="fas fa-plus"></i> Add Another Image URL
+                    </button>
+
+                    <div class="images-container">
+                        <div class="upload-instructions">
+                            <i class="fas fa-cloud-upload-alt" style="font-size: 2rem; color: var(--primary-color); margin-bottom: 1rem;"></i>
+                            <p>Drag and drop images here or click to select multiple images</p>
+                            <div class="upload-size-limit">Maximum file size: 2MB per image</div>
+                        </div>
+                        <input type="file" id="imageFile" name="imageFile" accept="image/*" multiple>
+                        <div id="imagePreview" class="image-preview-container"></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="productUrl">Product URL (Link to buy/view)</label>
+                    <input type="url" id="productUrl" name="productUrl" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="whatsappNumber">WhatsApp Number (with country code)</label>
+                    <input type="text" id="whatsappNumber" name="whatsappNumber" placeholder="919951806045" required>
+                    <span class="toggle-description">Enter WhatsApp number with country code (e.g., 91 for India), no spaces or special characters</span>
+                </div>
+
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="featured" name="featured">
+                        Featured Product
+                    </label>
+                </div>
+
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="myShop" name="myShop">
+                        My Shop Product
+                    </label>
+                    <span class="toggle-description">Add this product to the My Shop section</span>
+                </div>
+
+                <div class="form-buttons">
+                    <button type="submit" class="btn btn-primary">Save Product</button>
+                    <button type="button" class="btn btn-secondary" onclick="hideProductForm()">Cancel</button>
+                </div>
+            </form>
+    </div>
+
+    <!-- Floating Home Button -->
+        <div class="floating-buttons">
+            <a href="../index.html" class="floating-btn" title="Go to Home Page">
+        <i class="fas fa-home"></i>
+                <span class="tooltip">Home Page</span>
+            </a>
+            <a href="#allProductsSection" class="floating-btn all-products" onclick="scrollToAllProducts(event)">
+                <i class="fas fa-box"></i>
+                <span class="tooltip">All Products</span>
+            </a>
+            <a href="#myShopSection" class="floating-btn my-shop" onclick="scrollToMyShop(event)">
+                <i class="fas fa-store"></i>
+                <span class="tooltip">My Shop Section</span>
+            </a>
+        </div>
+
+        <script>
+            function scrollToMyShop(event) {
+                event.preventDefault();
+                const myShopSection = Array.from(document.querySelectorAll('.filtering-controls h2'))
+                    .find(h2 => h2.textContent.includes('My Shop Products'))
+                    ?.closest('.filtering-controls');
+                if (myShopSection) {
+                    myShopSection.scrollIntoView({ behavior: 'smooth' });
+                }
+            }
+
+            function scrollToAllProducts(event) {
+                event.preventDefault();
+                const allProductsSection = Array.from(document.querySelectorAll('.filtering-controls h2'))
+                    .find(h2 => h2.textContent.includes('Filter Products'))
+                    ?.closest('.filtering-controls');
+                if (allProductsSection) {
+                    allProductsSection.scrollIntoView({ behavior: 'smooth' });
+                }
+            }
+        </script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script type="module" src="../js/firebase-config.js"></script>
+    <script type="module" src="js/panel.js"></script>
+    </div>
+</body>
+</html>
